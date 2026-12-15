@@ -27,7 +27,7 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;min-height:100vh;background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-body{padding-bottom:98px}
+body{padding-bottom:102px}
 
 header{padding:calc(18px + env(safe-area-inset-top)) 18px 10px;display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
 h1{margin:0;font-size:24px;font-weight:800}
@@ -59,7 +59,7 @@ button.sec{background:var(--surface-2);color:var(--tx);border:1px solid var(--ln
 button.peq{padding:8px 11px;font-size:12px;width:auto;border-radius:11px}
 
 .row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
-.item{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:11px 0;border-bottom:1px solid var(--ln)}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--ln)}
 .item:last-child{border-bottom:0}
 .x{background:none;color:var(--rd);width:auto;padding:2px 8px;font-size:20px;line-height:1;flex:none}
 .big{font-size:32px;font-weight:800;color:var(--g);line-height:1.1}
@@ -75,6 +75,12 @@ button.peq{padding:8px 11px;font-size:12px;width:auto;border-radius:11px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px}
 .chip{flex:none;width:auto;background:var(--surface-2);color:var(--mu);border:1px solid var(--ln);border-radius:99px;padding:7px 13px;font-size:12.5px;font-weight:700}
 .chip.on{background:var(--g);color:#fff;border-color:var(--g)}
+
+/* Alarme */
+.al-hora{font-size:26px;font-weight:800;color:var(--tx);line-height:1.1}
+.al-tag{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:99px;font-size:11.5px;font-weight:800;background:var(--gsoft);color:var(--g)}
+.al-tag.off{background:var(--surface-2);color:var(--mu)}
+.al-banner{border:1px solid var(--g);background:var(--gsoft);border-radius:16px;padding:14px;margin-bottom:12px}
 
 /* Animação dos bonequinhos */
 .exc{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--ln)}
@@ -116,11 +122,11 @@ button.peq{padding:8px 11px;font-size:12px;width:auto;border-radius:11px}
 }
 #navBar button{
   background:none;color:var(--mu);border-radius:10px;
-  font-size:9px;font-weight:700;padding:6px 1px;
+  font-size:8.5px;font-weight:700;padding:6px 1px;
   flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   position:relative;z-index:10000;pointer-events:auto;
 }
-#navBar button span{display:block;font-size:16px;margin-bottom:2px;pointer-events:none}
+#navBar button span{display:block;font-size:15px;margin-bottom:2px;pointer-events:none}
 #navBar button.on{color:var(--g);background:var(--gsoft)}
 
 .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.78);align-items:flex-end;z-index:10050}
@@ -144,12 +150,26 @@ button.peq{padding:8px 11px;font-size:12px;width:auto;border-radius:11px}
     <h1>Meu <span>Controle</span></h1>
     <div class="mu" id="frase">Bora manter a consistência. 💪</div>
   </div>
-  <div class="badge">App · 120Hz</div>
+  <div class="badge" id="relogioTopo">--:--</div>
 </header>
 
 <main>
   <!-- INÍCIO -->
   <section class="aba on" id="a-inicio">
+    <div class="al-banner" id="alertaAtivoBox" style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
+        <div>
+          <div class="al-tag">⏰ ALARME TOCANDO</div>
+          <div style="font-size:20px;font-weight:800;margin-top:6px" id="alertaTitulo">Hora do alarme</div>
+          <div class="mu" id="alertaHoraTxt">--:--</div>
+        </div>
+      </div>
+      <div class="row">
+        <button type="button" class="sec" data-act="sonecaAlarme">+5 min</button>
+        <button type="button" data-act="pararAlarme">Parar alarme</button>
+      </div>
+    </div>
+
     <div class="card" id="instCard" style="display:none">
       <h2>Instalar aplicativo</h2>
       <div class="mu" style="margin-bottom:10px">Adicione o Meu Controle na tela inicial para abrir como app.</div>
@@ -173,6 +193,37 @@ button.peq{padding:8px 11px;font-size:12px;width:auto;border-radius:11px}
     <div class="row">
       <div class="card"><h2>Peso</h2><div class="big" id="rP">--</div><div class="mu" id="rPM"></div></div>
       <div class="card"><h2>Fotos</h2><div class="big" id="rF">0</div><div class="mu" id="rFM"></div></div>
+    </div>
+  </section>
+
+  <!-- ALARME -->
+  <section class="aba" id="a-alarme">
+    <div class="al-banner" id="alertaAtivoBoxAba" style="display:none">
+      <div class="al-tag">⏰ ALARME TOCANDO</div>
+      <div style="font-size:22px;font-weight:800;margin:6px 0 2px" id="alertaTituloAba">Hora do alarme</div>
+      <div class="mu" style="margin-bottom:10px" id="alertaHoraTxtAba">--:--</div>
+      <div class="row">
+        <button type="button" class="sec" data-act="sonecaAlarme">+5 min</button>
+        <button type="button" data-act="pararAlarme">Parar alarme</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Novo alarme</h2>
+      <div class="row">
+        <input id="alHora" type="time" value="07:00">
+        <input id="alRotulo" placeholder="Nome (ex: Treino, Água, Refeição)">
+      </div>
+      <button type="button" data-act="addAlarme">Salvar alarme</button>
+      <small style="margin-top:8px">O alarme toca enquanto a aba/janela estiver aberta e exibe o aviso na tela.</small>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>Meus alarmes</h2>
+        <span class="mu" id="alQtd">0 alarmes</span>
+      </div>
+      <div id="listaAlarmes"></div>
     </div>
   </section>
 
@@ -339,6 +390,7 @@ button.peq{padding:8px 11px;font-size:12px;width:auto;border-radius:11px}
 
 <nav id="navBar" aria-label="Navegação principal">
   <button type="button" class="on" data-aba="inicio"><span>🏠</span>Início</button>
+  <button type="button" data-aba="alarme"><span>⏰</span>Alarme</button>
   <button type="button" data-aba="comida"><span>🍽️</span>Comida</button>
   <button type="button" data-aba="agua"><span>💧</span>Água</button>
   <button type="button" data-aba="treino"><span>🏋️</span>Treino</button>
@@ -374,6 +426,10 @@ button.peq{padding:8px 11px;font-size:12px;width:auto;border-radius:11px}
     const d = new Date();
     return pad(d.getHours()) + ":" + pad(d.getMinutes());
   };
+  const horaSeg = () => {
+    const d = new Date();
+    return pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds());
+  };
   const dataHoraAtual = () => {
     const d = new Date();
     return pad(d.getDate()) + "/" + pad(d.getMonth() + 1) + "/" + d.getFullYear() + " às " + pad(d.getHours()) + ":" + pad(d.getMinutes());
@@ -395,6 +451,7 @@ button.peq{padding:8px 11px;font-size:12px;width:auto;border-radius:11px}
   const notas = L("notasEvolucao", []);
   const fotosCorpo = L("fotosCorpo", []);
   const fotosComida = L("fotosComida", []);
+  const alarmes = L("alarmesApp", []);
   const trs = L("treinos", null) || [
     { id: 1, nome: "Corpo todo em casa", exs: ["flexao", "agachamento", "afundo", "prancha"] },
     { id: 2, nome: "Abdômen e core", exs: ["abdominal", "pernas", "prancha"] }
@@ -408,6 +465,9 @@ button.peq{padding:8px 11px;font-size:12px;width:auto;border-radius:11px}
   let temaAtual = L("temaApp", "purple");
   let tm = null;
   let deferredInstall = null;
+  let alarmeDisparado = null;
+  let somLoop = null;
+  let audioCtx = null;
 
   const THEMES = [
     { id: "purple", nome: "Roxo", g: "#a855f7", g2: "#7e22ce", soft: "rgba(168,85,247,.16)" },
@@ -428,6 +488,91 @@ button.peq{padding:8px 11px;font-size:12px;width:auto;border-radius:11px}
         <button type="button" class="swatch${t.id === th.id ? " on" : ""}" data-set-theme="${esc(t.id)}">
           <i style="background:${t.g}"></i><span>${esc(t.nome)}</span>
         </button>`).join("");
+    }
+  }
+
+  /* Som do alarme com Web Audio API */
+  function bipAlarme() {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(880, now);
+      osc.frequency.setValueAtTime(1174, now + 0.16);
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.38);
+    } catch (e) {}
+  }
+
+  function iniciarSomAlarme() {
+    pararSomAlarme();
+    bipAlarme();
+    somLoop = setInterval(bipAlarme, 1200);
+  }
+
+  function pararSomAlarme() {
+    clearInterval(somLoop);
+    somLoop = null;
+  }
+
+  function atualizarBannerAlarme() {
+    const ativo = !!alarmeDisparado;
+    const boxes = [$("alertaAtivoBox"), $("alertaAtivoBoxAba")];
+    boxes.forEach(b => { if (b) b.style.display = ativo ? "block" : "none"; });
+    if (!ativo) return;
+    const tit = alarmeDisparado.rotulo || "Alarme";
+    const hr = alarmeDisparado.hora || hora();
+    if ($("alertaTitulo")) $("alertaTitulo").textContent = tit;
+    if ($("alertaHoraTxt")) $("alertaHoraTxt").textContent = "Horário: " + hr;
+    if ($("alertaTituloAba")) $("alertaTituloAba").textContent = tit;
+    if ($("alertaHoraTxtAba")) $("alertaHoraTxtAba").textContent = "Horário: " + hr;
+  }
+
+  function rAlarmes() {
+    if ($("alQtd")) $("alQtd").textContent = alarmes.length + (alarmes.length === 1 ? " alarme" : " alarmes");
+    if (!$("listaAlarmes")) return;
+    const ordenados = alarmes.slice().sort((a, b) => String(a.hora).localeCompare(String(b.hora)));
+    $("listaAlarmes").innerHTML = ordenados.length
+      ? ordenados.map(al => `
+        <div class="item">
+          <div>
+            <div class="al-hora">${esc(al.hora)}</div>
+            <small>${esc(al.rotulo || "Alarme")}</small>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px">
+            <button type="button" class="peq ${al.ativo ? "" : "sec"}" data-toggle-al="${esc(al.id)}">${al.ativo ? "Ligado" : "Desligado"}</button>
+            <button type="button" class="x" data-del="alarmesApp:${al.id}">×</button>
+          </div>
+        </div>`).join("")
+      : vz("Nenhum alarme cadastrado.");
+    atualizarBannerAlarme();
+  }
+
+  function checarRelogioEAlarmes() {
+    if ($("relogioTopo")) $("relogioTopo").textContent = horaSeg();
+    const agoraHM = hora();
+    const chaveMinuto = hoje() + " " + agoraHM;
+    if (!alarmeDisparado) {
+      for (let i = 0; i < alarmes.length; i++) {
+        const al = alarmes[i];
+        if (al.ativo && al.hora === agoraHM && al.ultimoDisparo !== chaveMinuto) {
+          al.ultimoDisparo = chaveMinuto;
+          S("alarmesApp", alarmes);
+          alarmeDisparado = { id: al.id, hora: al.hora, rotulo: al.rotulo || "Alarme" };
+          iniciarSomAlarme();
+          rAlarmes();
+          break;
+        }
+      }
     }
   }
 
@@ -755,6 +900,7 @@ button.peq{padding:8px 11px;font-size:12px;width:auto;border-radius:11px}
         : vz("Sem histórico ainda.");
     }
 
+    rAlarmes();
     rNotas();
     rFotos();
     aplicarTema();
@@ -770,6 +916,29 @@ button.peq{padding:8px 11px;font-size:12px;width:auto;border-radius:11px}
   }
 
   const A = {
+    addAlarme() {
+      const hr = $("alHora") ? $("alHora").value.trim() : "";
+      if (!hr) return;
+      const rot = $("alRotulo") ? $("alRotulo").value.trim() : "";
+      alarmes.push({ id: Date.now(), hora: hr.slice(0, 5), rotulo: rot || "Alarme", ativo: true, ultimoDisparo: "" });
+      S("alarmesApp", alarmes);
+      if ($("alRotulo")) $("alRotulo").value = "";
+      rAlarmes();
+    },
+    pararAlarme() {
+      pararSomAlarme();
+      alarmeDisparado = null;
+      rAlarmes();
+    },
+    sonecaAlarme() {
+      pararSomAlarme();
+      const d = new Date(Date.now() + 5 * 60000);
+      const novaHora = pad(d.getHours()) + ":" + pad(d.getMinutes());
+      alarmes.push({ id: Date.now(), hora: novaHora, rotulo: (alarmeDisparado && alarmeDisparado.rotulo ? alarmeDisparado.rotulo + " " : "") + "(Soneca)", ativo: true, ultimoDisparo: "" });
+      S("alarmesApp", alarmes);
+      alarmeDisparado = null;
+      rAlarmes();
+    },
     addRef() {
       const t = $("rx") ? $("rx").value.trim() : "";
       if (!t) return;
@@ -868,9 +1037,19 @@ button.peq{padding:8px 11px;font-size:12px;width:auto;border-radius:11px}
       if (D.agua) return addAgua(parseFloat(D.agua));
       if (D.setTheme) { temaAtual = D.setTheme; S("temaApp", temaAtual); return aplicarTema(); }
 
+      if (D.toggleAl !== undefined) {
+        const al = alarmes.find(x => String(x.id) === String(D.toggleAl));
+        if (al) {
+          al.ativo = !al.ativo;
+          S("alarmesApp", alarmes);
+          rAlarmes();
+        }
+        return;
+      }
+
       if (D.del) {
         const [k, rawId] = D.del.split(":");
-        const map = { refs, agua, pesos, tres, hist, treinos: trs, notasEvolucao: notas, fotosCorpo, fotosComida };
+        const map = { refs, agua, pesos, tres, hist, treinos: trs, notasEvolucao: notas, fotosCorpo, fotosComida, alarmesApp: alarmes };
         const a = map[k];
         if (!a) return;
         const j = a.findIndex(x => String(x.id) === String(rawId));
@@ -971,6 +1150,8 @@ button.peq{padding:8px 11px;font-size:12px;width:auto;border-radius:11px}
 
   setFotoCat("corpo");
   render();
+  checarRelogioEAlarmes();
+  setInterval(checarRelogioEAlarmes, 1000);
 })();
 </script>
 </body>
