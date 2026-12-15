@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0d0c" id="metaTheme">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Meu Controle">
+<title>Meu Controle</title>
+<link rel="manifest" id="mf">
+<style>
+:root{
+  --bg:#0b0d0c;
+  --surface:#121614;
+  --surface-2:#171c19;
+  --surface-3:#1e2521;
+  --ln:rgba(255,255,255,.09);
+  --tx:#f2f6f4;
+  --mu:#94a199;
+  --g:#a855f7;
+  --g2:#7e22ce;
+  --gsoft:rgba(168,85,247,.16);
+  --rd:#ff6b6b;
+  --radius-card:20px;
+  --pad-card:16px;
+}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{
+  margin:0;padding:0;min-height:100vh;
+  background:var(--bg);color:var(--tx);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+
+header{
+  padding:calc(18px + env(safe-area-inset-top)) 16px 10px;
+  display:flex;justify-content:space-between;align-items:flex-end;gap:12px;
+}
+.hdr-text{min-width:0;flex:1}
+h1{margin:0;font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+h1 span{color:var(--g);transition:color .25s ease}
+.mu,small{color:var(--mu);font-size:13px;line-height:1.35}
+small{display:block;margin-top:3px}
+.mu{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.badge{
+  background:var(--surface-2);border:1px solid var(--ln);border-radius:999px;
+  padding:6px 11px;font-size:11.5px;font-weight:800;color:var(--g);
+  white-space:nowrap;flex:none;
+}
+
+main{padding:6px 14px 16px;max-width:720px;margin:0 auto}
+
+.card{
+  background:var(--surface);border:1px solid var(--ln);
+  border-radius:var(--radius-card);padding:var(--pad-card);margin-bottom:12px;
+  transition:border-color .2s ease,background-color .25s ease,border-radius .2s ease,padding .2s ease;
+}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.card-head h2{margin:0}
+h2{margin:0 0 10px;font-size:11.5px;font-weight:800;color:var(--mu);text-transform:uppercase;letter-spacing:.08em}
+h3{margin:0 0 12px;font-size:18px;font-weight:800}
+
+input,textarea,select{
+  width:100%;background:var(--bg);border:1px solid var(--ln);color:var(--tx);
+  border-radius:13px;padding:12px 13px;font-size:15px;margin-bottom:10px;
+  font-family:inherit;transition:border-color .18s ease,background-color .2s ease;
+}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--g)}
+textarea{min-height:92px;resize:vertical}
+
+button{
+  background:linear-gradient(135deg,var(--g),var(--g2));color:#fff;border:0;
+  border-radius:13px;padding:12px 14px;font-size:14px;font-weight:800;
+  width:100%;cursor:pointer;touch-action:manipulation;
+  transition:transform .12s ease,opacity .18s ease,background .25s ease;
+}
+button:active{transform:scale(.98)}
+button.sec{background:var(--surface-2);color:var(--tx);border:1px solid var(--ln)}
+button.peq{padding:8px 12px;font-size:12px;width:auto;border-radius:11px}
+
+.row{display:flex;gap:10px;align-items:stretch}
+.row>*{flex:1;min-width:0}
+.row>.card{margin-bottom:0}
+
+.item{
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
+  padding:11px 0;border-bottom:1px solid var(--ln);
+}
+.item:last-child{border-bottom:0;padding-bottom:0}
+.item:first-child{padding-top:0}
+.item-body{min-width:0;flex:1}
+
+.x{
+  background:none;color:var(--rd);width:auto;padding:4px 8px;
+  font-size:21px;line-height:1;flex:none;border-radius:9px;
+}
+.x:active{transform:scale(.92)}
+
+.big{font-size:32px;font-weight:800;color:var(--g);line-height:1.1;letter-spacing:-.02em;transition:color .25s ease}
+
+.bar{height:10px;background:var(--bg);border:1px solid var(--ln);border-radius:999px;overflow:hidden;margin:10px 0}
+.bar>div{height:100%;width:0;background:linear-gradient(90deg,var(--g2),var(--g));border-radius:999px;transition:width .35s cubic-bezier(.22,1,.36,1)}
+
+.vazio{color:var(--mu);text-align:center;padding:16px 10px;font-size:13px}
+.up{color:var(--rd)}.dn{color:var(--g)}
+
+.aba{display:none}
+.aba.on{display:block;animation:fadeIn .22s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{
+  flex:none;width:auto;background:var(--surface-2);color:var(--mu);
+  border:1px solid var(--ln);border-radius:999px;padding:7px 14px;
+  font-size:12.5px;font-weight:700;
+}
+.chip.on{background:var(--g);color:#fff;border-color:var(--g)}
+
+/* Bonequinhos animados fluidos via Canvas 60fps */
+.exc{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--ln)}
+.exc:last-child{border-bottom:0;padding-bottom:0}
+.exc:first-child{padding-top:0}
+.art{
+  width:72px;height:72px;flex:none;background:var(--bg);border-radius:15px;
+  border:1px solid var(--ln);display:flex;align-items:center;justify-content:center;
+  overflow:hidden;
+}
+.art canvas{width:64px;height:64px;display:block}
+.art.sm{width:52px;height:52px;border-radius:12px}.art.sm canvas{width:44px;height:44px}
+.art.xs{width:40px;height:40px;border-radius:10px}.art.xs canvas{width:34px;height:34px}
+.ei{flex:1;min-width:0}.ei b{display:block;font-size:14.5px;line-height:1.25}.ei small{margin:4px 0 8px}
+
+/* Notas */
+.nota-card{border:1px solid var(--ln);background:var(--surface-2);border-radius:14px;padding:12px;margin-bottom:9px}
+.nota-card:last-child{margin-bottom:0}
+.nota-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
+.nota-dt{display:inline-block;font-size:11.5px;font-weight:700;color:var(--g);background:var(--gsoft);padding:3px 9px;border-radius:8px}
+.nota-txt{font-size:14px;line-height:1.48;white-space:pre-wrap;word-break:break-word}
+
+/* Fotos */
+.foto-drop{border:1.5px dashed var(--ln);background:var(--surface-2);border-radius:16px;padding:16px;text-align:center;margin-bottom:10px}
+.foto-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.foto-item{border:1px solid var(--ln);background:var(--surface-2);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.foto-thumb{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;background:var(--bg);cursor:pointer}
+.foto-thumb.comida{aspect-ratio:4/3}
+.foto-info{padding:9px;display:flex;flex-direction:column;flex:1;justify-content:space-between}
+.foto-dt{font-size:11px;font-weight:800;color:var(--g)}
+.foto-leg{font-size:12px;margin-top:4px;word-break:break-word;line-height:1.35}
+.foto-acoes{display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:6px}
+
+/* Personalização */
+.swatches{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.swatch{
+  display:flex;align-items:center;gap:8px;padding:10px;border-radius:12px;
+  background:var(--surface-2);border:1px solid var(--ln);color:var(--tx);
+  font-size:12.5px;font-weight:700;text-align:left;
+}
+.swatch.on{border-color:var(--g);background:var(--gsoft)}
+.swatch i{width:14px;height:14px;border-radius:50%;display:inline-block;flex:none}
+.opt-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.opt-btn{
+  padding:9px 8px;border-radius:12px;background:var(--surface-2);
+  border:1px solid var(--ln);color:var(--mu);font-size:12px;font-weight:700;
+}
+.opt-btn.on{border-color:var(--g);background:var(--gsoft);color:var(--tx)}
+
+/* Barra inferior alinhada */
+#navBar{
+  position:fixed;left:0;right:0;bottom:0;
+  display:flex;align-items:stretch;
+  background:var(--surface);border-top:1px solid var(--ln);
+  padding:5px 4px calc(5px + env(safe-area-inset-bottom));
+  z-index:9999;pointer-events:auto;
+}
+#navBar button{
+  background:none;color:var(--mu);border-radius:11px;
+  font-size:9px;font-weight:700;padding:6px 2px;
+  flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  position:relative;z-index:10000;pointer-events:auto;
+}
+#navBar button:active{transform:none}
+#navBar button span{display:block;font-size:16px;line-height:1.1;margin-bottom:2px;pointer-events:none}
+#navBar button.on{color:var(--g);background:var(--gsoft)}
+
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.78);align-items:flex-end;z-index:10050}
+.modal.on{display:flex;animation:fadeIn .16s ease}
+.modal>div{
+  background:var(--surface);width:100%;max-width:720px;margin:0 auto;
+  max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;
+  padding:18px 18px calc(22px + env(safe-area-inset-bottom));
+  border-top:1px solid var(--ln);
+}
+.tb{border:1px solid var(--ln);border-radius:14px;padding:12px;margin-bottom:10px;background:var(--surface-2)}
+.sr{display:flex;align-items:center;gap:6px;margin-bottom:7px}
+.sr .n{flex:0 0 22px;text-align:center;color:var(--mu);font-weight:800}
+.sr input{flex:1;min-width:0;margin:0;padding:9px;text-align:center}
+.sr small{margin:0;flex:1;text-align:center}
+.ok{flex:0 0 40px;width:40px;padding:9px 0;background:var(--surface-2);color:var(--mu);border:1px solid var(--ln)}
+.ok.feito{background:var(--g);color:#fff;border-color:var(--g)}
+.timer{font-size:30px;font-weight:800;text-align:center;color:var(--g);margin:8px 0}
+.ck{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:11px;border:1px solid var(--ln);background:var(--surface-2);margin-bottom:7px;cursor:pointer}
+.ck input{width:auto;margin:0}
+</style>
+</head>
+<body>
+<header>
+  <div class="hdr-text">
+    <h1>Meu <span>Controle</span></h1>
+    <div class="mu" id="frase">Bora manter a consistência. 💪</div>
+  </div>
+  <div class="badge" id="badgeTopo">Foco Total</div>
+</header>
+
+<main>
+  <!-- INÍCIO -->
+  <section class="aba on" id="a-inicio">
+    <div class="card" id="instCard" style="display:none">
+      <h2>Instalar aplicativo</h2>
+      <div class="mu" style="margin-bottom:10px">Adicione o Meu Controle na tela inicial para abrir como app.</div>
+      <button type="button" id="btnInstalar">Instalar Meu Controle</button>
+    </div>
+
+    <div class="card">
+      <h2>Água hoje</h2>
+      <div class="big" id="aT">0,00 L</div>
+      <div class="bar"><div id="aB"></div></div>
+      <div class="mu" id="aM"></div>
+      <div class="row" style="margin-top:10px">
+        <button type="button" class="sec" data-agua="0.25">+0,25 L</button>
+        <button type="button" class="sec" data-agua="0.5">+0,5 L</button>
+      </div>
+    </div>
+
+    <div class="row" style="margin-bottom:12px">
+      <div class="card"><h2>Refeições hoje</h2><div class="big" id="rR">0</div></div>
+      <div class="card"><h2>Treinos hoje</h2><div class="big" id="rT">0</div></div>
+    </div>
+
+    <div class="row">
+      <div class="card"><h2>Peso</h2><div class="big" id="rP">--</div><div class="mu" id="rPM"></div></div>
+      <div class="card"><h2>Fotos</h2><div class="big" id="rF">0</div><div class="mu" id="rFM"></div></div>
+    </div>
+  </section>
+
+  <!-- COMIDA -->
+  <section class="aba" id="a-comida">
+    <div class="card">
+      <h2>Nova refeição</h2>
+      <select id="rt">
+        <option>Café da manhã</option>
+        <option>Lanche da manhã</option>
+        <option>Almoço</option>
+        <option>Lanche da tarde</option>
+        <option>Jantar</option>
+        <option>Ceia</option>
+      </select>
+      <textarea id="rx" style="min-height:76px" placeholder="O que você comeu?"></textarea>
+      <button type="button" data-act="addRef">Salvar refeição</button>
+    </div>
+    <div class="card"><h2>Hoje</h2><div id="lr"></div></div>
+  </section>
+
+  <!-- ÁGUA -->
+  <section class="aba" id="a-agua">
+    <div class="card">
+      <h2>Beber água</h2>
+      <div class="big" id="aT2" style="margin-bottom:10px">0,00 L</div>
+      <div class="row">
+        <button type="button" class="sec" data-agua="0.25">+0,25 L</button>
+        <button type="button" class="sec" data-agua="0.5">+0,5 L</button>
+        <button type="button" class="sec" data-agua="1">+1 L</button>
+      </div>
+      <div style="height:8px"></div>
+      <div class="row">
+        <input id="aO" type="number" step="0.05" placeholder="Outro valor (L)">
+        <button type="button" style="flex:0 0 38%" data-act="aguaO">Somar</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Meta diária (litros)</h2>
+      <div class="row">
+        <input id="mA" type="number" step="0.1" placeholder="Ex: 3">
+        <button type="button" style="flex:0 0 38%" class="sec" data-act="mA">Salvar</button>
+      </div>
+    </div>
+    <div class="card"><h2>Registros de hoje</h2><div id="la"></div></div>
+  </section>
+
+  <!-- TREINO -->
+  <section class="aba" id="a-treino">
+    <div class="card"><h2>Treino de hoje</h2><div id="ses"></div></div>
+    <div class="card">
+      <div class="card-head">
+        <h2>Meus treinos</h2>
+        <button type="button" class="sec peq" data-act="novoT">+ Novo</button>
+      </div>
+      <div id="mt"></div>
+    </div>
+    <div class="card">
+      <h2>Exercícios</h2>
+      <div class="chips" id="fl"></div>
+      <div id="lib"></div>
+    </div>
+    <div class="card"><h2>Histórico</h2><div id="hi"></div></div>
+  </section>
+
+  <!-- PESO -->
+  <section class="aba" id="a-peso">
+    <div class="card">
+      <h2>Nova pesagem</h2>
+      <input id="pI" type="number" step="0.1" placeholder="Peso (kg)">
+      <button type="button" data-act="addPeso">Salvar peso</button>
+    </div>
+    <div class="card">
+      <h2>Minha meta (kg)</h2>
+      <div class="row">
+        <input id="mP" type="number" step="0.1" placeholder="Ex: 75">
+        <button type="button" style="flex:0 0 38%" class="sec" data-act="mP">Salvar</button>
+      </div>
+      <div class="mu" id="fM" style="white-space:normal"></div>
+    </div>
+    <div class="card"><h2>Histórico</h2><div id="lp"></div></div>
+  </section>
+
+  <!-- FOTOS: CORPO E COMIDA -->
+  <section class="aba" id="a-fotos">
+    <div class="chips" id="fotoCatChips">
+      <button type="button" class="chip on" data-foto-cat="corpo">💪 Fotos do corpo</button>
+      <button type="button" class="chip" data-foto-cat="comida">🍽️ Fotos da comida</button>
+    </div>
+
+    <div id="area-foto-corpo">
+      <div class="card">
+        <h2>Nova foto do corpo</h2>
+        <div class="foto-drop">
+          <div style="font-size:26px">💪</div>
+          <div style="font-weight:700;margin:4px 0">Escolher foto do corpo na galeria</div>
+          <small style="margin-bottom:10px">Salva com data e hora automaticamente</small>
+          <input type="file" id="fotoCorpoInput" accept="image/*" style="display:none">
+          <button type="button" data-act="escolherFotoCorpo">Escolher foto do corpo</button>
+        </div>
+        <input id="fotoCorpoNota" placeholder="Observação opcional (ex: frente, costas, 78,4 kg)">
+        <div class="mu" id="fotoCorpoStatus" style="white-space:normal"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Fotos do corpo</h2>
+          <span class="mu" id="fotoCorpoQtd">0 fotos</span>
+        </div>
+        <div id="fotoCorpoGrid" class="foto-grid"></div>
+      </div>
+    </div>
+
+    <div id="area-foto-comida" style="display:none">
+      <div class="card">
+        <h2>Nova foto da comida</h2>
+        <div class="foto-drop">
+          <div style="font-size:26px">🍽️</div>
+          <div style="font-weight:700;margin:4px 0">Escolher foto da comida na galeria</div>
+          <small style="margin-bottom:10px">Salva com data e hora automaticamente</small>
+          <input type="file" id="fotoComidaInput" accept="image/*" style="display:none">
+          <button type="button" data-act="escolherFotoComida">Escolher foto da comida</button>
+        </div>
+        <input id="fotoComidaNota" placeholder="Observação opcional (ex: almoço, frango + arroz + salada)">
+        <div class="mu" id="fotoComidaStatus" style="white-space:normal"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Fotos da comida</h2>
+          <span class="mu" id="fotoComidaQtd">0 fotos</span>
+        </div>
+        <div id="fotoComidaGrid" class="foto-grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NOTAS -->
+  <section class="aba" id="a-notas">
+    <div class="card">
+      <h2>Nova nota de evolução</h2>
+      <textarea id="notaTexto" placeholder="Escreva sua anotação sobre corpo, treino, dieta ou dia..."></textarea>
+      <button type="button" data-act="addNota">Salvar nota com data e hora</button>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <h2>Notas salvas</h2>
+        <span class="mu" id="notaQtd">0 notas</span>
+      </div>
+      <div id="listaNotas"></div>
+    </div>
+  </section>
+
+  <!-- VISUAL / PERSONALIZAÇÃO -->
+  <section class="aba" id="a-config">
+    <div class="card">
+      <h2>Cor principal</h2>
+      <div class="swatches" id="swatchList"></div>
+
+      <h2>Tom de fundo</h2>
+      <div class="opt-grid" id="bgList"></div>
+
+      <h2>Estilo dos cards</h2>
+      <div class="opt-grid" id="densityList"></div>
+
+      <h2>Frase do topo</h2>
+      <div class="row">
+        <input id="fraseInput" placeholder="Ex: Bora manter a consistência. 💪">
+        <button type="button" style="flex:0 0 34%" class="sec" data-act="salvarFrase">Aplicar</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="modal" id="md"><div id="mc"></div></div>
+
+<nav id="navBar" aria-label="Navegação principal">
+  <button type="button" class="on" data-aba="inicio"><span>🏠</span>Início</button>
+  <button type="button" data-aba="comida"><span>🍽️</span>Comida</button>
+  <button type="button" data-aba="agua"><span>💧</span>Água</button>
+  <button type="button" data-aba="treino"><span>🏋️</span>Treino</button>
+  <button type="button" data-aba="peso"><span>⚖️</span>Peso</button>
+  <button type="button" data-aba="fotos"><span>📸</span>Fotos</button>
+  <button type="button" data-aba="notas"><span>📝</span>Notas</button>
+  <button type="button" data-aba="config"><span>🎨</span>Visual</button>
+</nav>
+
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const mem = {};
+
+  const L = (k, d) => {
+    try {
+      const raw = localStorage.getItem(k);
+      if (raw !== null) return JSON.parse(raw);
+    } catch (e) {}
+    return mem[k] !== undefined ? mem[k] : d;
+  };
+
+  const S = (k, v) => {
+    mem[k] = v;
+    try { localStorage.setItem(k, JSON.stringify(v)); }
+    catch (e) {}
+    return true;
+  };
+
+  const pad = n => String(n).padStart(2, "0");
+  const hoje = () => {
+    const d = new Date();
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  };
+  const hora = () => {
+    const d = new Date();
+    return pad(d.getHours()) + ":" + pad(d.getMinutes());
+  };
+  const dataHoraAtual = () => {
+    const d = new Date();
+    return pad(d.getDate()) + "/" + pad(d.getMonth() + 1) + "/" + d.getFullYear() + " às " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+  };
+  const fd = s => (s && s.length >= 10) ? s.slice(8, 10) + "/" + s.slice(5, 7) : "--/--";
+  const lt = n => Number(n || 0).toFixed(2).replace(".", ",") + " L";
+  const kg = n => Number(n || 0).toFixed(1).replace(".", ",") + " kg";
+  const esc = s => String(s == null ? "" : s).replace(/[&<>'"]/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;"
+  }[c]));
+  const vz = t => `<div class="vazio">${esc(t)}</div>`;
+
+  const refs = L("refs", []);
+  const agua = L("agua", []);
+  const pesos = L("pesos", []);
+  const tres = L("tres", []);
+  const hist = L("hist", []);
+  const exC = L("exC", []);
+  const notas = L("notasEvolucao", []);
+  const fotosCorpo = L("fotosCorpo", []);
+  const fotosComida = L("fotosComida", []);
+  const trs = L("treinos", null) || [
+    { id: 1, nome: "Corpo todo em casa", exs: ["flexao", "agachamento", "afundo", "prancha"] },
+    { id: 2, nome: "Abdômen e core", exs: ["abdominal", "pernas", "prancha"] }
+  ];
+
+  let ses = L("ses", null);
+  let metaA = Number(L("metaAgua", 3)) || 3;
+  let metaP = L("metaPeso", null);
+  let filtro = "Todos";
+  let fotoCatAtiva = "corpo";
+  let temaAtual = L("temaApp", "purple");
+  let fundoAtual = L("fundoApp", "dark");
+  let estiloCard = L("estiloCard", "soft");
+  let fraseTopo = L("fraseTopo", "Bora manter a consistência. 💪");
+  let tm = null;
+  let deferredInstall = null;
+
+  const THEMES = [
+    { id: "purple", nome: "Roxo", g: "#a855f7", g2: "#7e22ce", soft: "rgba(168,85,247,.16)" },
+    { id: "green", nome: "Verde", g: "#3ddc84", g2: "#27a860", soft: "rgba(61,220,132,.15)" },
+    { id: "blue", nome: "Azul", g: "#38bdf8", g2: "#0284c7", soft: "rgba(56,189,248,.15)" },
+    { id: "amber", nome: "Laranja", g: "#fb923c", g2: "#ea580c", soft: "rgba(251,146,60,.15)" },
+    { id: "pink", nome: "Rosa", g: "#f472b6", g2: "#db2777", soft: "rgba(244,114,182,.15)" },
+    { id: "cyan", nome: "Ciano", g: "#2dd4bf", g2: "#0d9488", soft: "rgba(45,212,191,.15)" }
+  ];
+
+  const BGS = [
+    { id: "dark", nome: "Escuro", bg: "#0b0d0c", s1: "#121614", s2: "#171c19" },
+    { id: "graphite", nome: "Grafite", bg: "#101216", s1: "#181b21", s2: "#20242c" },
+    { id: "midnight", nome: "Meia-noite", bg: "#080b12", s1: "#0f1522", s2: "#161f31" }
+  ];
+
+  const DENSITIES = [
+    { id: "soft", nome: "Suave", r: "20px", p: "16px" },
+    { id: "compact", nome: "Compacto", r: "14px", p: "13px" },
+    { id: "pill", nome: "Arredondado", r: "24px", p: "17px" }
+  ];
+
+  function aplicarVisual() {
+    const th = THEMES.find(x => x.id === temaAtual) || THEMES[0];
+    const bg = BGS.find(x => x.id === fundoAtual) || BGS[0];
+    const dn = DENSITIES.find(x => x.id === estiloCard) || DENSITIES[0];
+
+    const root = document.documentElement.style;
+    root.setProperty("--g", th.g);
+    root.setProperty("--g2", th.g2);
+    root.setProperty("--gsoft", th.soft);
+    root.setProperty("--bg", bg.bg);
+    root.setProperty("--surface", bg.s1);
+    root.setProperty("--surface-2", bg.s2);
+    root.setProperty("--radius-card", dn.r);
+    root.setProperty("--pad-card", dn.p);
+
+    if ($("metaTheme")) $("metaTheme").setAttribute("content", bg.bg);
+    if ($("frase")) $("frase").textContent = fraseTopo;
+    if ($("fraseInput") && document.activeElement !== $("fraseInput")) $("fraseInput").value = fraseTopo;
+
+    if ($("swatchList")) {
+      $("swatchList").innerHTML = THEMES.map(t => `
+        <button type="button" class="swatch${t.id === th.id ? " on" : ""}" data-set-theme="${esc(t.id)}">
+          <i style="background:${t.g}"></i><span>${esc(t.nome)}</span>
+        </button>`).join("");
+    }
+    if ($("bgList")) {
+      $("bgList").innerHTML = BGS.map(b => `
+        <button type="button" class="opt-btn${b.id === bg.id ? " on" : ""}" data-set-bg="${esc(b.id)}">${esc(b.nome)}</button>`).join("");
+    }
+    if ($("densityList")) {
+      $("densityList").innerHTML = DENSITIES.map(d => `
+        <button type="button" class="opt-btn${d.id === dn.id ? " on" : ""}" data-set-density="${esc(d.id)}">${esc(d.nome)}</button>`).join("");
+    }
+  }
+
+  /* Motor fluido de bonequinhos animados via Canvas + requestAnimationFrame */
+  const EX = [
+    { id: "flexao", n: "Flexão de braço", g: "Peito", d: "Corpo alinhado, desça com controle e empurre.", dur: 1550,
+      a: [76, 47, 66, 52, 40, 69, 67, 70, 67, 86, 27, 77, 14, 86, 27, 77, 14, 86], b: [76, 73, 66, 76, 40, 81, 55, 81, 67, 86, 27, 84, 14, 86, 27, 84, 14, 86] },
+    { id: "agachamento", n: "Agachamento livre", g: "Pernas", d: "Desça o quadril mantendo tronco firme e joelhos estáveis.", dur: 1550,
+      a: [48, 13, 48, 26, 48, 48, 58, 27, 68, 27, 48, 68, 48, 88, 48, 68, 48, 88], b: [50, 38, 44, 50, 36, 68, 56, 50, 66, 48, 58, 70, 48, 88, 58, 70, 48, 88] },
+    { id: "afundo", n: "Afundo alternado", g: "Pernas", d: "Passo à frente descendo com controle e alternando as pernas.", dur: 1600,
+      a: [48, 13, 48, 26, 48, 48, 48, 37, 48, 48, 48, 68, 48, 88, 48, 68, 48, 88], b: [50, 26, 50, 38, 50, 60, 50, 50, 50, 60, 68, 64, 68, 88, 36, 82, 22, 86] },
+    { id: "ponte", n: "Ponte de glúteo", g: "Glúteos", d: "Eleve o quadril contraindo os glúteos no topo.", dur: 1550,
+      a: [12, 83, 22, 84, 46, 84, 32, 84, 42, 84, 62, 66, 66, 86, 62, 66, 66, 86], b: [14, 83, 24, 82, 46, 64, 34, 84, 44, 84, 62, 66, 66, 86, 62, 66, 66, 86] },
+    { id: "prancha", n: "Prancha", g: "Core", d: "Mantenha tronco reto e abdômen firme.", dur: 1900,
+      a: [72, 63, 62, 68, 37, 77, 64, 86, 76, 86, 24, 81, 12, 86, 24, 81, 12, 86], b: [72, 61, 62, 66, 37, 75, 64, 86, 76, 86, 24, 80, 12, 86, 24, 80, 12, 86] },
+    { id: "abdominal", n: "Abdominal supra", g: "Core", d: "Tire os ombros do chão contraindo o abdômen.", dur: 1450,
+      a: [14, 83, 24, 84, 50, 84, 20, 74, 14, 78, 62, 66, 72, 86, 62, 66, 72, 86], b: [28, 62, 34, 68, 50, 84, 30, 60, 26, 60, 62, 66, 72, 86, 62, 66, 72, 86] },
+    { id: "pernas", n: "Elevação de pernas", g: "Core", d: "Eleve e desça as pernas devagar com lombar apoiada.", dur: 1600,
+      a: [14, 83, 24, 84, 50, 84, 32, 84, 42, 84, 66, 84, 82, 84, 66, 84, 82, 84], b: [14, 83, 24, 84, 50, 84, 32, 84, 42, 84, 50, 64, 50, 44, 50, 64, 50, 44] },
+    { id: "polichinelo", n: "Polichinelo", g: "Cardio", d: "Movimento contínuo para aquecer e elevar o ritmo.", dur: 950,
+      a: [50, 14, 50, 27, 50, 49, 44, 39, 42, 50, 47, 68, 46, 88, 53, 68, 54, 88], b: [50, 11, 50, 24, 50, 46, 34, 16, 42, 6, 38, 66, 30, 86, 62, 66, 70, 86] }
+  ];
+
+  const exAll = () => EX.concat(exC);
+  const exById = id => exAll().find(e => e.id === id) || { id, n: id, g: "Outro", d: "" };
+
+  function art(e, cls = "") {
+    const base = e && e.a ? e : EX.find(x => x.id === (e && e.base));
+    if (!base) return `<div class="art ${cls}"><div style="font-size:22px">🏋️</div></div>`;
+    return `<div class="art ${cls}"><canvas class="boneco-cv" data-ex-id="${esc(base.id)}" width="128" height="128"></canvas></div>`;
+  }
+
+  function easeInOut(t) {
+    return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  }
+
+  function desenharBoneco(cv, base, cor, nowMs) {
+    const ctx = cv.getContext("2d");
+    if (!ctx) return;
+    const dur = base.dur || 1500;
+    const rawPhase = ((nowMs % dur) / dur) * 2;
+    const linear = rawPhase <= 1 ? rawPhase : 2 - rawPhase;
+    const k = easeInOut(linear);
+    const p = base.a.map((v, i) => v + (base.b[i] - v) * k);
+    const s = cv.width / 100;
+
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.save();
+    ctx.scale(s, s);
+
+    // Chão
+    ctx.strokeStyle = "rgba(255,255,255,.14)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(6, 89);
+    ctx.lineTo(94, 89);
+    ctx.stroke();
+
+    // Corpo e membros
+    ctx.strokeStyle = cor;
+    ctx.lineWidth = 4.6;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    const seg = (i1, i2) => {
+      ctx.beginPath();
+      ctx.moveTo(p[i1], p[i1 + 1]);
+      ctx.lineTo(p[i2], p[i2 + 1]);
+      ctx.stroke();
+    };
+    seg(2, 4); seg(2, 6); seg(6, 8); seg(4, 10); seg(10, 12); seg(4, 14); seg(14, 16);
+
+    // Cabeça
+    ctx.fillStyle = cor;
+    ctx.beginPath();
+    ctx.arc(p[0], p[1], 7, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  let rafId = null;
+  function loopBonecos(now) {
+    if (!document.hidden) {
+      const th = THEMES.find(x => x.id === temaAtual) || THEMES[0];
+      const canvases = document.querySelectorAll("canvas.boneco-cv");
+      for (let i = 0; i < canvases.length; i++) {
+        const cv = canvases[i];
+        const rect = cv.getBoundingClientRect();
+        if (rect.width > 0 && rect.bottom > 0 && rect.top < window.innerHeight + 80) {
+          const base = EX.find(x => x.id === cv.dataset.exId);
+          if (base) desenharBoneco(cv, base, th.g, now || performance.now());
+        }
+      }
+    }
+    rafId = requestAnimationFrame(loopBonecos);
+  }
+  rafId = requestAnimationFrame(loopBonecos);
+
+  const ult = id => {
+    for (let i = hist.length - 1; i >= 0; i--) {
+      const x = (hist[i].exs || []).find(e => e.id === id);
+      if (x && x.s && x.s.length) return x.s[x.s.length - 1];
+    }
+    return null;
+  };
+  const novoEx = id => {
+    const u = ult(id);
+    return { id, s: [0, 1, 2].map(() => ({ r: u ? u.r : 12, c: u ? u.c : 0, ok: 0 })) };
+  };
+  const tot = () => agua.filter(x => x.d === hoje()).reduce((s, x) => s + Number(x.v || 0), 0);
+
+  function trocarAba(abaId) {
+    const sec = $("a-" + abaId);
+    if (!sec) return;
+    document.querySelectorAll("main > section.aba").forEach(x => x.classList.remove("on"));
+    sec.classList.add("on");
+    document.querySelectorAll("#navBar button").forEach(b => {
+      b.classList.toggle("on", b.dataset.aba === abaId);
+    });
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  document.querySelectorAll("#navBar button[data-aba]").forEach(btn => {
+    btn.addEventListener("click", ev => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      trocarAba(btn.dataset.aba);
+    });
+  });
+
+  function addAgua(v) {
+    const val = Number(v);
+    if (!(val > 0)) return;
+    agua.push({ id: Date.now() + Math.random(), d: hoje(), h: hora(), v: val });
+    S("agua", agua);
+    render();
+  }
+
+  function descanso(n) {
+    clearInterval(tm);
+    const el = $("desc");
+    if (!el) return;
+    el.style.display = "block";
+    let r = Number(n) || 60;
+    const f = () => {
+      el.textContent = "Descanso " + Math.floor(r / 60) + ":" + pad(r % 60);
+      if (r-- <= 0) {
+        clearInterval(tm);
+        el.textContent = "Bora pra próxima! 💪";
+      }
+    };
+    f();
+    tm = setInterval(f, 1000);
+  }
+
+  function setFotoCat(cat) {
+    fotoCatAtiva = cat === "comida" ? "comida" : "corpo";
+    document.querySelectorAll("#fotoCatChips .chip").forEach(btn => {
+      btn.classList.toggle("on", btn.dataset.fotoCat === fotoCatAtiva);
+    });
+    if ($("area-foto-corpo")) $("area-foto-corpo").style.display = fotoCatAtiva === "corpo" ? "block" : "none";
+    if ($("area-foto-comida")) $("area-foto-comida").style.display = fotoCatAtiva === "comida" ? "block" : "none";
+  }
+
+  function renderGradeFotos(arr, gridId, qtdId, storeKey, extraClass = "") {
+    if ($(qtdId)) $(qtdId).textContent = arr.length + (arr.length === 1 ? " foto" : " fotos");
+    if (!$(gridId)) return;
+    const ordenadas = arr.slice().sort((a, b) => b.id - a.id);
+    $(gridId).innerHTML = ordenadas.length
+      ? ordenadas.map(f => `
+        <div class="foto-item">
+          <img class="foto-thumb ${extraClass}" src="${f.img}" alt="Foto ${esc(f.dh)}" data-ver-foto="${storeKey}:${f.id}" loading="lazy">
+          <div class="foto-info">
+            <div>
+              <div class="foto-dt">📸 ${esc(f.dh)}</div>
+              <div class="foto-leg">${f.nota ? esc(f.nota) : "<span class='mu'>Sem observação</span>"}</div>
+            </div>
+            <div class="foto-acoes">
+              <button type="button" class="sec peq" style="padding:5px 10px;font-size:11.5px" data-ver-foto="${storeKey}:${f.id}">Ver</button>
+              <button type="button" class="x" style="padding:2px 6px;font-size:18px" data-del="${storeKey}:${f.id}">×</button>
+            </div>
+          </div>
+        </div>`).join("")
+      : vz("Nenhuma foto salva aqui ainda.");
+  }
+
+  function rFotos() {
+    const total = fotosCorpo.length + fotosComida.length;
+    if ($("rF")) $("rF").textContent = total;
+    if ($("rFM")) $("rFM").textContent = total ? `${fotosCorpo.length} corpo · ${fotosComida.length} comida` : "Sem fotos";
+    renderGradeFotos(fotosCorpo, "fotoCorpoGrid", "fotoCorpoQtd", "fotosCorpo", "");
+    renderGradeFotos(fotosComida, "fotoComidaGrid", "fotoComidaQtd", "fotosComida", "comida");
+  }
+
+  function rNotas() {
+    if ($("notaQtd")) $("notaQtd").textContent = notas.length + (notas.length === 1 ? " nota" : " notas");
+    if (!$("listaNotas")) return;
+    const ordenadas = notas.slice().sort((a, b) => b.id - a.id);
+    $("listaNotas").innerHTML = ordenadas.length
+      ? ordenadas.map(n => `
+        <div class="nota-card">
+          <div class="nota-top">
+            <span class="nota-dt">🗓️ ${esc(n.dh)}</span>
+            <button type="button" class="x" data-del="notasEvolucao:${n.id}">×</button>
+          </div>
+          <div class="nota-txt">${esc(n.txt)}</div>
+        </div>`).join("")
+      : vz("Nenhuma nota ainda.");
+  }
+
+  function comprimirFoto(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = reject;
+      reader.onload = ev => {
+        const img = new Image();
+        img.onerror = reject;
+        img.onload = () => {
+          const maxSide = 900;
+          let { width: w, height: h } = img;
+          if (w > maxSide || h > maxSide) {
+            if (w > h) { h = Math.round((h * maxSide) / w); w = maxSide; }
+            else { w = Math.round((w * maxSide) / h); h = maxSide; }
+          }
+          const c = document.createElement("canvas");
+          c.width = w; c.height = h;
+          const ctx = c.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(c.toDataURL("image/jpeg", 0.75));
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function salvarFotoGaleria(file, alvoArr, storeKey, notaId, statusId, inputEl) {
+    if (!file) return;
+    const st = $(statusId);
+    if (st) st.textContent = "Carregando foto...";
+    try {
+      const img = await comprimirFoto(file);
+      const dh = dataHoraAtual();
+      const nota = $(notaId) ? $(notaId).value.trim() : "";
+      alvoArr.push({ id: Date.now(), dh, nota, img });
+      S(storeKey, alvoArr);
+      if ($(notaId)) $(notaId).value = "";
+      if (st) st.textContent = "Salva em " + dh + "!";
+      rFotos();
+    } catch (e) {
+      if (st) st.textContent = "Erro ao carregar imagem.";
+    }
+    if (inputEl) inputEl.value = "";
+  }
+
+  if ($("fotoCorpoInput")) {
+    $("fotoCorpoInput").addEventListener("change", e => {
+      salvarFotoGaleria(e.target.files && e.target.files[0], fotosCorpo, "fotosCorpo", "fotoCorpoNota", "fotoCorpoStatus", e.target);
+    });
+  }
+  if ($("fotoComidaInput")) {
+    $("fotoComidaInput").addEventListener("change", e => {
+      salvarFotoGaleria(e.target.files && e.target.files[0], fotosComida, "fotosComida", "fotoComidaNota", "fotoComidaStatus", e.target);
+    });
+  }
+
+  const xb = (k, id) => `<button type="button" class="x" data-del="${k}:${id}">×</button>`;
+
+  function rSes() {
+    const el = $("ses");
+    if (!el) return;
+    if (!ses) {
+      el.innerHTML = vz("Nenhum treino em andamento.") + `<button type="button" data-act="escolher">Começar treino</button>`;
+      return;
+    }
+    el.innerHTML =
+      `<div class="item" style="padding-top:0"><div class="item-body"><b>${esc(ses.nome)}</b></div><small style="margin:0">Em andamento</small></div>` +
+      (ses.exs || []).map((x, i) => {
+        const e = exById(x.id);
+        return `<div class="tb">
+          <div class="exc" style="padding:0 0 8px;border:0">
+            ${art(e, "sm")}
+            <div class="ei"><b>${esc(e.n)}</b><small style="margin:0">${esc(e.g)}</small></div>
+            <button type="button" class="x" data-rmx="${i}">×</button>
+          </div>
+          <div class="sr"><span class="n"></span><small>Reps</small><small>Carga kg</small><span style="flex:0 0 40px"></span></div>` +
+          (x.s || []).map((s, j) => `<div class="sr">
+            <span class="n">${j + 1}</span>
+            <input type="number" value="${esc(s.r)}" data-i="${i}" data-j="${j}" data-k="r">
+            <input type="number" step="0.5" value="${esc(s.c)}" data-i="${i}" data-j="${j}" data-k="c">
+            <button type="button" class="ok${s.ok ? " feito" : ""}" data-ok="${i}:${j}">✓</button>
+          </div>`).join("") +
+          `<button type="button" class="sec peq" data-add="${i}">+ série</button>
+        </div>`;
+      }).join("") +
+      `<div id="desc" class="timer" style="display:none"></div>
+      <button type="button" class="sec" data-act="addEx" style="margin-bottom:8px">+ Adicionar exercício</button>
+      <button type="button" data-act="fim">Finalizar treino</button>
+      <button type="button" class="sec" data-act="cancela" style="margin-top:8px">Cancelar</button>`;
+  }
+
+  function render() {
+    const h = hoje();
+    const t = tot();
+    const pct = Math.min(100, (t / Math.max(0.1, metaA)) * 100);
+    const rh = refs.filter(x => x.d === h);
+    const ah = agua.filter(x => x.d === h);
+    const th = hist.filter(x => x.d === h).length + tres.filter(x => x.d === h).length;
+
+    if ($("aT")) $("aT").textContent = lt(t);
+    if ($("aT2")) $("aT2").textContent = lt(t);
+    if ($("aB")) $("aB").style.width = pct + "%";
+    if ($("aM")) $("aM").textContent = t >= metaA ? "Meta batida! 🎉" : "Faltam " + lt(Math.max(0, metaA - t)) + " pra meta de " + lt(metaA);
+    if ($("mA") && document.activeElement !== $("mA")) $("mA").value = metaA;
+    if ($("rR")) $("rR").textContent = rh.length;
+    if ($("rT")) $("rT").textContent = th;
+
+    const ps = pesos.slice().sort((a, b) => a.id - b.id);
+    const u = ps[ps.length - 1];
+    let m = "";
+    if (u) {
+      if ($("rP")) $("rP").textContent = kg(u.v);
+      if (metaP) {
+        const f = u.v - metaP;
+        m = Math.abs(f) < 0.05 ? "Meta atingida! 🏆" : f > 0 ? "Faltam " + kg(f) + " pra meta de " + kg(metaP) : "Passou " + kg(-f) + " da meta de " + kg(metaP);
+      }
+    } else {
+      if ($("rP")) $("rP").textContent = "--";
+      m = metaP ? "Meta: " + kg(metaP) : "Defina sua meta na aba Peso";
+    }
+    if ($("rPM")) $("rPM").textContent = m;
+    if ($("fM")) $("fM").textContent = m;
+    if ($("mP") && metaP && document.activeElement !== $("mP")) $("mP").value = metaP;
+
+    if ($("lr")) {
+      $("lr").innerHTML = rh.length
+        ? rh.slice().reverse().map(x => `<div class="item"><div class="item-body"><b>${esc(x.tipo)}</b> <small style="display:inline">${esc(x.h)}</small><div>${esc(x.txt)}</div></div>${xb("refs", x.id)}</div>`).join("")
+        : vz("Nenhuma refeição hoje.");
+    }
+    if ($("la")) {
+      $("la").innerHTML = ah.length
+        ? ah.slice().reverse().map(x => `<div class="item"><div class="item-body">${lt(x.v)}<small>${esc(x.h)}</small></div>${xb("agua", x.id)}</div>`).join("")
+        : vz("Nenhuma água registrada hoje.");
+    }
+
+    const pd = ps.slice().reverse();
+    if ($("lp")) {
+      $("lp").innerHTML = pd.length
+        ? pd.map((x, i) => {
+          const q = pd[i + 1];
+          let d = "<small>Primeira pesagem</small>";
+          if (q) {
+            const z = x.v - q.v;
+            d = `<small class="${z > 0 ? "up" : "dn"}">${z > 0 ? "+" : ""}${z.toFixed(1).replace(".", ",")} kg</small>`;
+          }
+          return `<div class="item"><div class="item-body"><b>${kg(x.v)}</b> <small style="display:inline">${fd(x.d)}</small>${d}</div>${xb("pesos", x.id)}</div>`;
+        }).join("")
+        : vz("Sem pesagens ainda.");
+    }
+
+    rSes();
+
+    if ($("mt")) {
+      $("mt").innerHTML = trs.length
+        ? trs.map(x => `<div class="item"><div class="item-body"><b>${esc(x.nome)}</b><small>${(x.exs || []).length} exercícios</small></div><div style="display:flex;gap:6px;flex:none"><button type="button" class="peq" data-ini="${esc(x.id)}">Iniciar</button>${xb("treinos", x.id)}</div></div>`).join("")
+        : vz("Nenhum treino salvo.");
+    }
+
+    const grupos = ["Todos", "Peito", "Pernas", "Glúteos", "Core", "Cardio", "Outro"];
+    if ($("fl")) {
+      $("fl").innerHTML = grupos.map(g => `<button type="button" class="chip${g === filtro ? " on" : ""}" data-f="${esc(g)}">${esc(g)}</button>`).join("");
+    }
+    if ($("lib")) {
+      const itens = exAll().filter(e => filtro === "Todos" || e.g === filtro);
+      $("lib").innerHTML = itens.map(e => `
+        <div class="exc">
+          ${art(e)}
+          <div class="ei">
+            <b>${esc(e.n)}</b>
+            <small>${esc(e.g)} · ${esc(e.d)}</small>
+            <button type="button" class="sec peq" data-ex="${esc(e.id)}">+ Treino</button>
+          </div>
+        </div>`).join("");
+    }
+
+    const hs = hist.slice().reverse().slice(0, 20);
+    if ($("hi")) {
+      $("hi").innerHTML = hs.length
+        ? hs.map(x => `<div class="item"><div class="item-body"><b>${esc(x.nome || "Treino")}</b><small>${fd(x.d)} · ${x.min || 1} min</small></div>${xb("hist", x.id)}</div>`).join("")
+        : vz("Sem histórico ainda.");
+    }
+
+    rNotas();
+    rFotos();
+    aplicarVisual();
+  }
+
+  function modal(html) {
+    if ($("mc")) $("mc").innerHTML = html;
+    if ($("md")) $("md").classList.add("on");
+  }
+  function fecha() {
+    if ($("md")) $("md").classList.remove("on");
+    if ($("mc")) $("mc").innerHTML = "";
+  }
+
+  const A = {
+    addRef() {
+      const t = $("rx") ? $("rx").value.trim() : "";
+      if (!t) return;
+      refs.push({ id: Date.now(), d: hoje(), h: hora(), tipo: $("rt") ? $("rt").value : "Refeição", txt: t });
+      S("refs", refs);
+      if ($("rx")) $("rx").value = "";
+      render();
+    },
+    addPeso() {
+      const v = parseFloat($("pI") ? $("pI").value : "");
+      if (!(v > 0)) return;
+      pesos.push({ id: Date.now(), d: hoje(), v });
+      S("pesos", pesos);
+      if ($("pI")) $("pI").value = "";
+      render();
+    },
+    addNota() {
+      const t = $("notaTexto") ? $("notaTexto").value.trim() : "";
+      if (!t) return;
+      notas.push({ id: Date.now(), dh: dataHoraAtual(), txt: t });
+      S("notasEvolucao", notas);
+      if ($("notaTexto")) $("notaTexto").value = "";
+      rNotas();
+    },
+    salvarFrase() {
+      if (!$("fraseInput")) return;
+      const v = $("fraseInput").value.trim();
+      if (!v) return;
+      fraseTopo = v;
+      S("fraseTopo", fraseTopo);
+      aplicarVisual();
+    },
+    escolherFotoCorpo() { if ($("fotoCorpoInput")) $("fotoCorpoInput").click(); },
+    escolherFotoComida() { if ($("fotoComidaInput")) $("fotoComidaInput").click(); },
+    mA() { const v = parseFloat($("mA") ? $("mA").value : ""); if (v > 0) { metaA = v; S("metaAgua", v); render(); } },
+    mP() { const v = parseFloat($("mP") ? $("mP").value : ""); if (v > 0) { metaP = v; S("metaPeso", v); render(); } },
+    aguaO() { addAgua(parseFloat($("aO") ? $("aO").value : "")); if ($("aO")) $("aO").value = ""; },
+    escolher() {
+      modal(`<h3>Escolher treino</h3>` +
+        trs.map(tr => `<button type="button" class="sec" style="margin-bottom:8px;text-align:left" data-ini="${esc(tr.id)}">${esc(tr.nome)}</button>`).join("") +
+        `<button type="button" data-ini="0">Treino livre</button>`);
+    },
+    novoT() {
+      modal(`<h3>Novo treino</h3>
+        <input id="tn" placeholder="Nome do treino">
+        <div style="max-height:42vh;overflow:auto;margin-bottom:10px">
+          ${exAll().map(e => `<label class="ck"><input type="checkbox" value="${esc(e.id)}">${art(e, "xs")}<span>${esc(e.n)}</span></label>`).join("")}
+        </div>
+        <button type="button" data-act="salvaT">Salvar treino</button>`);
+    },
+    salvaT() {
+      const n = ($("tn") && $("tn").value.trim()) || "Meu treino";
+      const ids = [...document.querySelectorAll('#mc input[type="checkbox"]:checked')].map(c => c.value);
+      if (!ids.length) return;
+      trs.push({ id: Date.now(), nome: n, exs: ids });
+      S("treinos", trs);
+      fecha();
+      render();
+    },
+    addEx() {
+      modal(`<h3>Adicionar exercício</h3>` +
+        exAll().map(e => `<button type="button" class="sec" style="margin-bottom:8px;display:flex;align-items:center;gap:10px;text-align:left;padding:8px 12px" data-pick="${esc(e.id)}">${art(e, "xs")}<div><b>${esc(e.n)}</b><small style="margin:0">${esc(e.g)}</small></div></button>`).join(""));
+    },
+    fim() {
+      if (!ses) return;
+      const f = (ses.exs || []).map(x => ({ id: x.id, n: exById(x.id).n, s: (x.s || []).filter(s => s.ok) })).filter(x => x.s.length);
+      if (f.length) {
+        hist.push({ id: Date.now(), d: hoje(), nome: ses.nome, min: Math.max(1, Math.round((Date.now() - ses.ini) / 60000)), exs: f });
+        S("hist", hist);
+      }
+      ses = null;
+      S("ses", null);
+      render();
+    },
+    cancela() { ses = null; S("ses", null); render(); }
+  };
+
+  if ($("md")) $("md").addEventListener("click", e => { if (e.target === $("md")) fecha(); });
+
+  document.addEventListener("click", e => {
+    try {
+      const fotoAlvo = e.target.closest("[data-ver-foto]");
+      if (fotoAlvo) {
+        const [storeKey, fotoId] = fotoAlvo.dataset.verFoto.split(":");
+        const fonte = storeKey === "fotosComida" ? fotosComida : fotosCorpo;
+        const f = fonte.find(x => String(x.id) === String(fotoId));
+        if (f) {
+          modal(`<h3>📸 ${esc(f.dh)}</h3>
+            ${f.nota ? `<div class="mu" style="margin-bottom:8px;white-space:normal">${esc(f.nota)}</div>` : ""}
+            <img src="${f.img}" alt="Foto" style="width:100%;max-height:58vh;object-fit:contain;border-radius:14px;background:var(--bg);margin-bottom:10px">
+            <button type="button" class="sec" data-act="fecharModal">Fechar</button>`);
+          return;
+        }
+      }
+
+      const t = e.target.closest("button");
+      if (!t) return;
+      const D = t.dataset;
+
+      if (D.aba) return trocarAba(D.aba);
+      if (D.fotoCat) return setFotoCat(D.fotoCat);
+      if (D.act === "fecharModal") return fecha();
+      if (D.act && typeof A[D.act] === "function") return A[D.act]();
+      if (D.agua) return addAgua(parseFloat(D.agua));
+      if (D.setTheme) { temaAtual = D.setTheme; S("temaApp", temaAtual); return aplicarVisual(); }
+      if (D.setBg) { fundoAtual = D.setBg; S("fundoApp", fundoAtual); return aplicarVisual(); }
+      if (D.setDensity) { estiloCard = D.setDensity; S("estiloCard", estiloCard); return aplicarVisual(); }
+
+      if (D.del) {
+        const [k, rawId] = D.del.split(":");
+        const map = { refs, agua, pesos, tres, hist, treinos: trs, notasEvolucao: notas, fotosCorpo, fotosComida };
+        const a = map[k];
+        if (!a) return;
+        const j = a.findIndex(x => String(x.id) === String(rawId));
+        if (j > -1) a.splice(j, 1);
+        S(k, a);
+        return render();
+      }
+
+      if (D.ini !== undefined) {
+        const tr = trs.find(x => String(x.id) === String(D.ini));
+        ses = { nome: tr ? tr.nome : "Treino livre", ini: Date.now(), exs: tr ? (tr.exs || []).map(novoEx) : [] };
+        S("ses", ses);
+        fecha();
+        return render();
+      }
+
+      if (D.pick || D.ex) {
+        const id = D.pick || D.ex;
+        if (!ses) ses = { nome: "Treino livre", ini: Date.now(), exs: [] };
+        ses.exs.push(novoEx(id));
+        S("ses", ses);
+        fecha();
+        render();
+        return trocarAba("treino");
+      }
+
+      if (D.f) { filtro = D.f; return render(); }
+
+      if (D.ok) {
+        const [i, j] = D.ok.split(":");
+        const s = ses && ses.exs && ses.exs[i] && ses.exs[i].s && ses.exs[i].s[j];
+        if (!s) return;
+        s.ok = s.ok ? 0 : 1;
+        S("ses", ses);
+        t.classList.toggle("feito", !!s.ok);
+        if (s.ok) descanso(60);
+        return;
+      }
+
+      if (D.add) {
+        const a = ses && ses.exs && ses.exs[D.add] && ses.exs[D.add].s;
+        if (!a) return;
+        const u = a[a.length - 1] || { r: 12, c: 0 };
+        a.push({ r: u.r, c: u.c, ok: 0 });
+        S("ses", ses);
+        return render();
+      }
+
+      if (D.rmx !== undefined && ses && ses.exs) {
+        ses.exs.splice(Number(D.rmx), 1);
+        S("ses", ses);
+        return render();
+      }
+    } catch (err) {}
+  });
+
+  document.addEventListener("change", e => {
+    const D = e.target.dataset;
+    if (D && D.k && ses && ses.exs && ses.exs[D.i] && ses.exs[D.i].s && ses.exs[D.i].s[D.j]) {
+      ses.exs[D.i].s[D.j][D.k] = parseFloat(e.target.value) || 0;
+      S("ses", ses);
+    }
+  });
+
+  try {
+    const sv = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#0b0d0c"/><circle cx="256" cy="256" r="145" fill="none" stroke="#a855f7" stroke-width="34"/><path d="M192 262l48 48 88-108" fill="none" stroke="#a855f7" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    const ic = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(sv);
+    const mf = $("mf");
+    if (mf) {
+      const manifestObj = {
+        name: "Meu Controle",
+        short_name: "Controle",
+        start_url: "./",
+        display: "standalone",
+        background_color: "#0b0d0c",
+        theme_color: "#0b0d0c",
+        icons: [{ src: ic, sizes: "512x512", type: "image/svg+xml", purpose: "any" }]
+      };
+      mf.href = "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(manifestObj));
+    }
+  } catch (e) {}
+
+  window.addEventListener("beforeinstallprompt", e => {
+    e.preventDefault();
+    deferredInstall = e;
+    if ($("instCard")) $("instCard").style.display = "block";
+  });
+
+  if ($("btnInstalar")) {
+    $("btnInstalar").addEventListener("click", async () => {
+      if (!deferredInstall) return;
+      deferredInstall.prompt();
+      await deferredInstall.userChoice.catch(() => {});
+      deferredInstall = null;
+      if ($("instCard")) $("instCard").style.display = "none";
+    });
+  }
+
+  setFotoCat("corpo");
+  render();
+})();
+</script>
+</body>
+</html>
